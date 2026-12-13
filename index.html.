@@ -1,1 +1,579 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Class Schedule</title>
+
+<style>
+:root {
+  --bg: #fff9f6;
+  --card: #ffffff;
+  --pink: #f8dce6;
+  --purple: #e8e0fa;
+  --blue: #dcecfb;
+  --green: #dff1e5;
+  --accent: #a68bc9;
+  --text: #514c60;
+  --muted: #9c96a7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 24px 16px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, sans-serif;
+}
+
+.container {
+  max-width: 760px;
+  margin: auto;
+}
+
+header {
+  text-align: center;
+  margin: 15px 0 25px;
+}
+
+h1 {
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: var(--muted);
+}
+
+.timer {
+  background: var(--purple);
+  border-radius: 20px;
+  padding: 20px;
+  text-align: center;
+  margin-bottom: 22px;
+}
+
+.timer small {
+  color: #76668e;
+}
+
+#countdown {
+  font-size: 27px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.days {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 5px 0 15px;
+}
+
+.days button {
+  flex: 1;
+  min-width: 85px;
+  padding: 13px 8px;
+  border: none;
+  border-radius: 14px;
+  background: var(--pink);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.days button:nth-child(2n) {
+  background: var(--blue);
+}
+
+.days button.active {
+  background: var(--accent);
+  color: white;
+}
+
+.lesson {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px;
+  margin: 12px 0;
+  background: var(--card);
+  border-radius: 17px;
+  box-shadow: 0 3px 12px #76668e10;
+  border: 2px solid transparent;
+}
+
+.lesson:nth-child(3n+1) {
+  background: #fff0f4;
+}
+
+.lesson:nth-child(3n+2) {
+  background: #f0edff;
+}
+
+.lesson:nth-child(3n) {
+  background: #edf6ff;
+}
+
+.lesson.current {
+  border-color: #a68bc9;
+  background: #eee5ff;
+}
+
+.lesson-info {
+  min-width: 0;
+}
+
+.lesson-name {
+  font-weight: bold;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.room {
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.time {
+  font-size: 14px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 9px;
+}
+
+.actions button {
+  border: none;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #ffffffb8;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.current-label {
+  font-size: 12px;
+  color: #8065b2;
+  margin-top: 6px;
+  font-weight: bold;
+}
+
+.panel {
+  background: white;
+  padding: 20px;
+  border-radius: 18px;
+  margin-top: 25px;
+}
+
+.panel h2 {
+  margin-top: 0;
+  font-size: 19px;
+}
+
+input, select {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #e8dfef;
+  border-radius: 10px;
+  font-size: 15px;
+  background: #fffafd;
+  color: var(--text);
+}
+
+.primary {
+  background: var(--accent);
+  color: white;
+  border: none;
+  border-radius: 11px;
+  padding: 13px;
+  width: 100%;
+  cursor: pointer;
+  font-size: 15px;
+}
+
+.secondary {
+  background: var(--green);
+  color: var(--text);
+  border: none;
+  border-radius: 11px;
+  padding: 11px;
+  cursor: pointer;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 25px;
+}
+
+.footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 12px;
+  margin: 25px 0;
+}
+
+@media(max-width: 480px) {
+  body { padding: 15px 11px; }
+  h1 { font-size: 25px; }
+  .lesson { padding: 13px; }
+  .time { font-size: 12px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <h1>🌸 My Schedule</h1>
+  <div class="subtitle">Твоё расписание на неделю</div>
+</header>
+
+<div class="timer">
+  <small id="timerLabel">До следующего занятия</small>
+  <div id="countdown">Загрузка...</div>
+</div>
+
+<div class="days" id="days"></div>
+
+<div id="schedule"></div>
+
+<div class="panel">
+  <h2 id="formTitle">✨ Добавить занятие</h2>
+
+  <form id="lessonForm">
+    <select id="day" required>
+      <option>Понедельник</option>
+      <option>Вторник</option>
+      <option>Среда</option>
+      <option>Четверг</option>
+      <option>Пятница</option>
+    </select>
+
+    <input id="subject" placeholder="Название предмета" required maxlength="70">
+
+    <input id="room" placeholder="Кабинет" maxlength="40">
+
+    <input id="start" type="time" required>
+    <input id="end" type="time" required>
+
+    <button class="primary" type="submit" id="saveButton">
+      Добавить занятие
+    </button>
+    <button class="secondary" type="button" id="cancelButton"
+      style="display:none; margin-top:10px; width:100%">
+      Отменить редактирование
+    </button>
+  </form>
+</div>
+
+<div class="footer">
+  Made with love ♡
+</div>
+
+</div>
+
+<script>
+const days = [
+  "Понедельник",
+  "Вторник",
+  "Среда",
+  "Четверг",
+  "Пятница"
+];
+
+const initialSchedule = {
+  "Понедельник": [
+    { subject:"Математика", room:"Кабинет 12", start:"08:30", end:"09:15" },
+    { subject:"Английский язык", room:"Кабинет 8", start:"09:25", end:"10:10" },
+    { subject:"История", room:"Кабинет 15", start:"10:20", end:"11:05" }
+  ],
+  "Вторник": [
+    { subject:"Физика", room:"Кабинет 10", start:"08:30", end:"09:15" },
+    { subject:"Литература", room:"Кабинет 5", start:"09:25", end:"10:10" }
+  ],
+  "Среда": [],
+  "Четверг": [],
+  "Пятница": []
+};
+
+function loadSchedule() {
+  try {
+    const saved = localStorage.getItem("mySchedule");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (days.every(day => Array.isArray(parsed[day]))) {
+        return parsed;
+      }
+    }
+  } catch (error) {
+    console.warn("Не удалось загрузить расписание", error);
+  }
+  return JSON.parse(JSON.stringify(initialSchedule));
+}
+
+let schedule = loadSchedule();
+let selectedDay = days[0];
+let editingIndex = null;
+
+const $ = id => document.getElementById(id);
+
+function saveSchedule() {
+  localStorage.setItem("mySchedule", JSON.stringify(schedule));
+}
+
+function minutes(time) {
+  const [h, m] = time.split(":").map(Number);
+  return h * 60 + m;
+}
+
+function renderDays() {
+  $("days").replaceChildren();
+
+  days.forEach(day => {
+    const button = document.createElement("button");
+    button.textContent = day;
+
+    if (day === selectedDay) {
+      button.classList.add("active");
+    }
+
+    button.onclick = () => {
+      selectedDay = day;
+      $("day").value = day;
+      renderDays();
+      renderSchedule();
+    };
+
+    $("days").appendChild(button);
+  });
+}
+
+function renderSchedule() {
+  const container = $("schedule");
+  container.replaceChildren();
+
+  const lessons = [...schedule[selectedDay]]
+    .sort((a, b) => a.start.localeCompare(b.start));
+
+  if (!lessons.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "🌷 На этот день занятий пока нет";
+    container.appendChild(empty);
+    return;
+  }
+
+  const now = new Date();
+  const today = days[now.getDay() - 1];
+  const current = now.getHours() * 60 + now.getMinutes();
+
+  lessons.forEach((lesson, index) => {
+    const start = minutes(lesson.start);
+    const end = minutes(lesson.end);
+    const isCurrent =
+      today === selectedDay &&
+      current >= start && current < end;
+
+    const card = document.createElement("div");
+    card.className = "lesson" + (isCurrent ? " current" : "");
+
+    const info = document.createElement("div");
+    info.className = "lesson-info";
+
+    const name = document.createElement("div");
+    name.className = "lesson-name";
+    name.textContent = lesson.subject;
+
+    const room = document.createElement("div");
+    room.className = "room";
+    room.textContent = lesson.room || "Кабинет не указан";
+
+    info.append(name, room);
+
+    if (isCurrent) {
+      const label = document.createElement("div");
+      label.className = "current-label";
+      label.textContent = "● Сейчас идёт занятие";
+      info.appendChild(label);
+    }
+
+    const time = document.createElement("div");
+    time.className = "time";
+    time.textContent = lesson.start + "–" + lesson.end;
+
+    const actions = document.createElement("div");
+    actions.className = "actions";
+
+    const edit = document.createElement("button");
+    edit.textContent = "✏️";
+    edit.title = "Редактировать";
+    edit.onclick = () => editLesson(selectedDay, index);
+
+    const remove = document.createElement("button");
+    remove.textContent = "🗑";
+    remove.title = "Удалить";
+    remove.onclick = () => deleteLesson(selectedDay, index);
+
+    actions.append(edit, remove);
+    info.appendChild(actions);
+    card.append(info, time);
+    container.appendChild(card);
+  });
+}
+
+function editLesson(day, index) {
+  const lesson = schedule[day][index];
+
+  $("day").value = day;
+  $("subject").value = lesson.subject;
+  $("room").value = lesson.room;
+  $("start").value = lesson.start;
+  $("end").value = lesson.end;
+
+  selectedDay = day;
+  editingIndex = index;
+
+  $("formTitle").textContent = "✏️ Редактировать занятие";
+  $("saveButton").textContent = "Сохранить изменения";
+  $("cancelButton").style.display = "block";
+
+  renderDays();
+  renderSchedule();
+
+  $("lessonForm").scrollIntoView({ behavior:"smooth" });
+}
+
+function resetForm() {
+  editingIndex = null;
+  $("lessonForm").reset();
+  $("formTitle").textContent = "✨ Добавить занятие";
+  $("saveButton").textContent = "Добавить занятие";
+  $("cancelButton").style.display = "none";
+  $("day").value = selectedDay;
+}
+
+function deleteLesson(day, index) {
+  if (!confirm("Удалить это занятие?")) return;
+
+  schedule[day].splice(index, 1);
+  saveSchedule();
+  renderSchedule();
+  updateCountdown();
+}
+
+$("lessonForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  const day = $("day").value;
+  const start = $("start").value;
+  const end = $("end").value;
+
+  if (minutes(end) <= minutes(start)) {
+    alert("Время окончания должно быть позже начала.");
+    return;
+  }
+
+  const lesson = {
+    subject: $("subject").value.trim(),
+    room: $("room").value.trim(),
+    start,
+    end
+  };
+
+  if (!lesson.subject) return;
+
+  if (editingIndex !== null) {
+    const oldDay = selectedDay;
+    schedule[oldDay].splice(editingIndex, 1);
+  }
+
+  schedule[day].push(lesson);
+  selectedDay = day;
+
+  saveSchedule();
+  resetForm();
+  renderDays();
+  renderSchedule();
+  updateCountdown();
+});
+
+$("cancelButton").onclick = resetForm;
+
+function updateCountdown() {
+  const now = new Date();
+  const today = days[now.getDay() - 1];
+
+  if (!today) {
+    $("timerLabel").textContent = "Сегодня нет учебных занятий";
+    $("countdown").textContent = "🌸 Хорошего дня!";
+    return;
+  }
+
+  const current = now.getHours() * 60 + now.getMinutes();
+  const lessons = [...schedule[today]]
+    .sort((a,b) => a.start.localeCompare(b.start));
+
+  const next = lessons.find(l => minutes(l.end) > current);
+
+  if (!next) {
+    $("timerLabel").textContent = "Занятия на сегодня закончились";
+    $("countdown").textContent = "✨ Отличного отдыха!";
+    return;
+  }
+
+  if (current >= minutes(next.start)) {
+    $("timerLabel").textContent = "Сейчас идёт: " + next.subject;
+    $("countdown").textContent = "До конца: " +
+      formatDuration(minutes(next.end) - current);
+    return;
+  }
+
+  $("timerLabel").textContent = "До занятия: " + next.subject;
+
+  const target = new Date(now);
+  const [h,m] = next.start.split(":").map(Number);
+  target.setHours(h,m,0,0);
+
+  const diff = Math.max(0, target - now);
+
+  const totalSeconds = Math.floor(diff / 1000);
+  const hours = Math.floor(totalSeconds / 3600);
+  const mins = Math.floor((totalSeconds % 3600) / 60);
+  const secs = totalSeconds % 60;
+
+  $("countdown").textContent =
+    String(hours).padStart(2,"0") + ":" +
+    String(mins).padStart(2,"0") + ":" +
+    String(secs).padStart(2,"0");
+}
+
+function formatDuration(totalMinutes) {
+  const h = Math.floor(totalMinutes / 60);
+  const m = totalMinutes % 60;
+  return h + " ч " + m + " мин";
+}
+
+renderDays();
+renderSchedule();
+updateCountdown();
+
+setInterval(() => {
+  updateCountdown();
+  renderSchedule();
+}, 1000);
+</script>
+</body>
+</html>
 
