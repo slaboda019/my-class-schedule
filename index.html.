@@ -264,6 +264,7 @@ input, select {
     <input id="subject" placeholder="Название предмета" required maxlength="70">
 
     <input id="room" placeholder="Кабинет" maxlength="40">
+    <input id="teacher" placeholder="Преподаватель" maxlength="60">
 
     <input id="start" type="time" required>
     <input id="end" type="time" required>
@@ -528,7 +529,7 @@ const initialSchedule = {
 };
 function loadSchedule() {
   try {
-    const saved = localStorage.getItem("mySchedule");
+    const saved = localStorage.getItem("myScheduleEST_v2")
     if (saved) {
       const parsed = JSON.parse(saved);
       if (days.every(day => Array.isArray(parsed[day]))) {
@@ -548,8 +549,7 @@ let editingIndex = null;
 const $ = id => document.getElementById(id);
 
 function saveSchedule() {
-  localStorage.setItem("mySchedule", JSON.stringify(schedule));
-}
+  localStorage.setItem("myScheduleEST_v2", JSON.stringify(schedule));
 
 function minutes(time) {
   const [h, m] = time.split(":").map(Number);
@@ -620,6 +620,12 @@ function renderSchedule() {
 
     info.append(name, room);
 
+    if (lesson.teacher) {
+  const teacher = document.createElement("div");
+  teacher.className = "room";
+  teacher.textContent = "👩‍🏫 " + lesson.teacher;
+  info.appendChild(teacher);
+}
     if (isCurrent) {
       const label = document.createElement("div");
       label.className = "current-label";
@@ -657,6 +663,7 @@ function editLesson(day, index) {
   $("day").value = day;
   $("subject").value = lesson.subject;
   $("room").value = lesson.room;
+  $("teacher").value = lesson.teacher || "";
   $("start").value = lesson.start;
   $("end").value = lesson.end;
 
@@ -706,6 +713,7 @@ $("lessonForm").addEventListener("submit", event => {
   const lesson = {
     subject: $("subject").value.trim(),
     room: $("room").value.trim(),
+    teacher: $("teacher").value.trim(),
     start,
     end
   };
