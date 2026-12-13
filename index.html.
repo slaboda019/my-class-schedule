@@ -549,7 +549,7 @@ let editingIndex = null;
 const $ = id => document.getElementById(id);
 
 function saveSchedule() {
-  localStorage.setItem("myScheduleEST_v2", JSON.stringify(schedule));
+  localStorage.setItem("myScheduleEST_v2", JSON.stringify(schedule)); } 
 
 function minutes(time) {
   const [h, m] = time.split(":").map(Number);
@@ -582,9 +582,9 @@ function renderSchedule() {
   const container = $("schedule");
   container.replaceChildren();
 
-  const lessons = [...schedule[selectedDay]]
-    .sort((a, b) => a.start.localeCompare(b.start));
-
+  const lessons = schedule[selectedDay].sort(
+  (a, b) => a.start.localeCompare(b.start)
+);
   if (!lessons.length) {
     const empty = document.createElement("div");
     empty.className = "empty";
